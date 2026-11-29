@@ -109,6 +109,7 @@ footer{display:flex;justify-content:space-between;align-items:center;margin-top:
 .clear{background:none;color:var(--rose);text-decoration:underline;text-underline-offset:3px;font-size:14px;padding:4px}
 .clear:hover{color:var(--rosedeep)}
 
+.ver{text-align:center;margin-top:28px;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:14px;letter-spacing:.2em;color:var(--gold3);opacity:.85}
 .burst{position:fixed;pointer-events:none;z-index:10;font-size:18px;animation:fly .9s ease-out forwards}
 @keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(200deg) scale(.3);opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.sp{opacity:.7}}
@@ -130,6 +131,7 @@ footer{display:flex;justify-content:space-between;align-items:center;margin-top:
   <div class="tabs" id="tabs"></div>
   <ul id="list" class="card"></ul>
   <footer><span id="count"></span><button class="clear" id="clear">完了済みをおかたづけ</button></footer>
+  <div class="ver">Version 1.0</div>
 </main>
 <script>
 const KEY='todo-app-v1';
