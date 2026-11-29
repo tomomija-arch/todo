@@ -3,50 +3,128 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ToDo</title>
+<title>キラキラ ToDo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f5f1;--card:#fff;--ink:#1f2328;--mute:#79818a;--line:#e6e3dc;--acc:#2f6f5e;--accbg:#e4f0ec;--danger:#b4432f}
-@media (prefers-color-scheme:dark){:root{--bg:#171917;--card:#212421;--ink:#ecece8;--mute:#9a9f98;--line:#323632;--acc:#6cc2a8;--accbg:#233a33;--danger:#e07a64}}
+:root{
+  --pink1:#ffe3ef;--pink2:#ffc9de;--pink3:#ff9fc4;--rose:#e8588f;--rosedeep:#b83a70;
+  --gold1:#fff1b8;--gold2:#f6cf62;--gold3:#d9a62b;--ink:#6b3350;--mute:#b58aa0;
+  --goldgrad:linear-gradient(120deg,#c9921c 0%,#f8dc7a 30%,#fff3b8 50%,#e8b83e 70%,#c9921c 100%);
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;min-height:100vh;display:flex;justify-content:center;padding:32px 16px}
-main{width:100%;max-width:560px}
-h1{font-size:28px;margin:0 0 4px;letter-spacing:.02em}
-.sub{color:var(--mute);font-size:14px;margin-bottom:20px}
-form{display:flex;gap:8px;margin-bottom:16px}
-input[type=text]{flex:1;min-width:0;padding:12px 14px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;outline:none}
-input[type=text]:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--accbg)}
-button{font:inherit;cursor:pointer;border:0;border-radius:10px}
-.add{padding:0 18px;background:var(--acc);color:#fff;font-weight:600}
-@media (prefers-color-scheme:dark){.add{color:#10231d}}
-.tabs{display:flex;gap:6px;margin-bottom:12px}
-.tab{padding:6px 14px;background:transparent;color:var(--mute);border:1px solid var(--line);border-radius:999px;font-size:14px}
-.tab.on{background:var(--accbg);color:var(--acc);border-color:var(--acc)}
-ul{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)}
-li:last-child{border-bottom:0}
-li input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);flex:none;cursor:pointer}
+body{
+  margin:0;min-height:100vh;color:var(--ink);padding:32px 16px 56px;display:flex;justify-content:center;
+  font:16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;
+  background:
+    radial-gradient(circle at 15% 10%,rgba(255,255,255,.9),transparent 40%),
+    radial-gradient(circle at 85% 20%,rgba(255,241,184,.8),transparent 38%),
+    radial-gradient(circle at 70% 90%,rgba(255,159,196,.55),transparent 45%),
+    linear-gradient(160deg,#fff0f6,#ffd9e8 55%,#ffeccc);
+  background-attachment:fixed;overflow-x:hidden;
+}
+#sparkles{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.sp{position:absolute;color:var(--gold2);text-shadow:0 0 8px rgba(255,220,120,.9);animation:twinkle var(--d,4s) ease-in-out infinite;animation-delay:var(--l,0s);opacity:0}
+.sp.p{color:var(--pink3);text-shadow:0 0 8px rgba(255,159,196,.9)}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1) rotate(25deg)}}
+main{position:relative;z-index:1;width:100%;max-width:560px}
+header{text-align:center;margin-bottom:22px}
+h1{
+  margin:0;font-family:"Playfair Display","Zen Maru Gothic",serif;font-style:italic;font-weight:600;
+  font-size:46px;letter-spacing:.03em;line-height:1.2;
+  background:var(--goldgrad);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 3px rgba(217,166,43,.35));animation:shine 6s linear infinite;
+}
+@keyframes shine{to{background-position:200% center}}
+.sub{color:var(--rose);font-size:14px;font-weight:500;margin-top:2px}
+.msg{margin-top:8px;font-size:14px;color:var(--rosedeep);min-height:22px}
+
+.card{
+  background:rgba(255,255,255,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  border:2px solid transparent;border-radius:26px;
+  background-image:linear-gradient(rgba(255,255,255,.78),rgba(255,255,255,.78)),var(--goldgrad);
+  background-origin:border-box;background-clip:padding-box,border-box;
+  box-shadow:0 12px 30px rgba(232,88,143,.18),0 2px 0 rgba(255,255,255,.9) inset;
+}
+form{display:flex;gap:10px;padding:12px;margin-bottom:16px}
+input[type=text]{
+  flex:1;min-width:0;padding:12px 16px;font:inherit;color:var(--ink);background:#fff;
+  border:2px solid var(--pink2);border-radius:999px;outline:none;transition:.2s;
+}
+input[type=text]::placeholder{color:var(--mute)}
+input[type=text]:focus{border-color:var(--pink3);box-shadow:0 0 0 4px rgba(255,159,196,.28)}
+button{font:inherit;cursor:pointer;border:0}
+.add{
+  padding:0 22px;border-radius:999px;color:#fff;font-weight:700;letter-spacing:.05em;
+  background:linear-gradient(135deg,#ff8fbb,#e8588f);box-shadow:0 6px 14px rgba(232,88,143,.4),0 1px 0 rgba(255,255,255,.5) inset;
+  text-shadow:0 1px 2px rgba(150,30,80,.35);transition:transform .15s,box-shadow .15s;
+}
+.add:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 10px 18px rgba(232,88,143,.45)}
+.add:active{transform:scale(.96)}
+
+.tabs{display:flex;gap:8px;margin-bottom:14px;justify-content:center}
+.tab{
+  padding:6px 18px;border-radius:999px;font-size:14px;font-weight:500;color:var(--rose);
+  background:rgba(255,255,255,.65);border:1.5px solid var(--pink2);transition:.2s;
+}
+.tab:hover{background:#fff}
+.tab.on{color:#fff;background:linear-gradient(135deg,#f6cf62,#e8a92c);border-color:#f2c24f;box-shadow:0 4px 10px rgba(217,166,43,.4);text-shadow:0 1px 1px rgba(150,100,0,.35)}
+
+ul{list-style:none;margin:0;padding:8px}
+li{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;margin:6px 0;border-radius:18px;
+  background:linear-gradient(135deg,#fff,#fff4f9);border:1.5px solid var(--pink1);
+  box-shadow:0 3px 8px rgba(255,159,196,.2);animation:pop .35s cubic-bezier(.3,1.6,.5,1);transition:transform .15s;
+}
+li:hover{transform:translateY(-1px)}
+@keyframes pop{from{opacity:0;transform:scale(.88) translateY(8px)}}
+li.done{background:linear-gradient(135deg,#fffbe8,#fff1c9);border-color:var(--gold1)}
 .t{flex:1;min-width:0;word-break:break-word;cursor:text}
-li.done .t{color:var(--mute);text-decoration:line-through}
-.edit{flex:1;padding:4px 8px}
-.del{background:none;color:var(--mute);font-size:20px;line-height:1;padding:4px 8px;opacity:.6}
-.del:hover{color:var(--danger);opacity:1}
-.empty{padding:28px;text-align:center;color:var(--mute)}
-footer{display:flex;justify-content:space-between;align-items:center;margin-top:14px;color:var(--mute);font-size:14px}
-.clear{background:none;color:var(--mute);text-decoration:underline;font-size:14px;padding:4px}
-.clear:hover{color:var(--danger)}
+li.done .t{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--gold3)}
+
+/* sparkle checkbox */
+.chk{position:relative;width:26px;height:26px;flex:none}
+.chk input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:2}
+.chk span{
+  position:absolute;inset:0;border-radius:50%;border:2.5px solid var(--pink3);background:#fff;transition:.25s;
+  display:grid;place-items:center;font-size:15px;color:transparent;
+}
+.chk input:focus-visible+span{box-shadow:0 0 0 4px rgba(255,159,196,.4)}
+.chk input:checked+span{background:var(--goldgrad);background-size:200% auto;border-color:#e8b83e;color:#fff;box-shadow:0 0 12px rgba(246,207,98,.9);transform:scale(1.08)}
+.chk span::after{content:"✦"}
+.edit{flex:1;padding:4px 12px}
+.del{background:none;color:var(--pink3);font-size:22px;line-height:1;padding:2px 8px;border-radius:50%;transition:.2s}
+.del:hover{color:var(--rose);background:var(--pink1);transform:rotate(90deg)}
+.empty{display:block;text-align:center;padding:30px 16px;color:var(--rose);background:transparent;border:0;box-shadow:none}
+.empty:hover{transform:none}
+.empty b{display:block;font-size:30px;margin-bottom:4px}
+
+footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding:0 8px;font-size:14px;color:var(--rosedeep)}
+.clear{background:none;color:var(--rose);text-decoration:underline;text-underline-offset:3px;font-size:14px;padding:4px}
+.clear:hover{color:var(--rosedeep)}
+
+.burst{position:fixed;pointer-events:none;z-index:10;font-size:18px;animation:fly .9s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(200deg) scale(.3);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.sp{opacity:.7}}
+@media (max-width:420px){h1{font-size:38px}}
 </style>
 </head>
 <body>
+<div id="sparkles" aria-hidden="true"></div>
 <main>
-  <h1>ToDo</h1>
-  <div class="sub" id="date"></div>
-  <form id="f">
-    <input type="text" id="in" placeholder="やることを入力…" autocomplete="off" maxlength="200" aria-label="新しいタスク">
-    <button class="add" type="submit">追加</button>
+  <header>
+    <h1>Sparkle ToDo</h1>
+    <div class="sub" id="date"></div>
+    <div class="msg" id="msg"></div>
+  </header>
+  <form id="f" class="card">
+    <input type="text" id="in" placeholder="今日の“やりたいこと”を入力 ♡" autocomplete="off" maxlength="200" aria-label="新しいタスク">
+    <button class="add" type="submit">追加 ✦</button>
   </form>
   <div class="tabs" id="tabs"></div>
-  <ul id="list"></ul>
-  <footer><span id="count"></span><button class="clear" id="clear">完了済みを削除</button></footer>
+  <ul id="list" class="card"></ul>
+  <footer><span id="count"></span><button class="clear" id="clear">完了済みをおかたづけ</button></footer>
 </main>
 <script>
 const KEY='todo-app-v1';
@@ -55,7 +133,43 @@ try{todos=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){todos=[]}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(todos))}catch(e){}};
 const $=id=>document.getElementById(id);
 $('date').textContent=new Date().toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
-const FILTERS=[['all','すべて'],['active','未完了'],['done','完了']];
+const FILTERS=[['all','すべて'],['active','これから'],['done','できた♡']];
+
+// background sparkles
+(function(){
+  const box=$('sparkles'),chars=['✦','✧','✨','♡','★','·'];
+  for(let i=0;i<26;i++){
+    const s=document.createElement('span');
+    s.className='sp'+(i%3===0?' p':'');
+    s.textContent=chars[i%chars.length];
+    s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';
+    s.style.fontSize=(10+Math.random()*18)+'px';
+    s.style.setProperty('--d',(3+Math.random()*4)+'s');
+    s.style.setProperty('--l',(-Math.random()*6)+'s');
+    box.appendChild(s);
+  }
+})();
+
+function burst(el){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const chars=['✨','✦','💖','⭐','✧','🌸'];
+  for(let i=0;i<12;i++){
+    const b=document.createElement('span');b.className='burst';
+    b.textContent=chars[i%chars.length];b.style.left=cx+'px';b.style.top=cy+'px';
+    const a=Math.PI*2*i/12,d=40+Math.random()*50;
+    b.style.setProperty('--x',Math.cos(a)*d+'px');b.style.setProperty('--y',Math.sin(a)*d+'px');
+    document.body.appendChild(b);setTimeout(()=>b.remove(),950);
+  }
+}
+
+function message(){
+  const left=todos.filter(t=>!t.done).length,done=todos.length-left;
+  if(!todos.length)return '今日はどんな1日にしたい？ ✨';
+  if(!left)return 'ぜんぶ完了！今日もすてき、おつかれさま 💖';
+  if(!done)return left+'個のやること、ひとつずつ叶えていこう ♡';
+  return 'いい調子！あと'+left+'個で完了だよ ✨';
+}
 
 function render(){
   $('tabs').innerHTML='';
@@ -68,14 +182,18 @@ function render(){
   const shown=todos.filter(t=>filter==='all'||(filter==='done')===t.done);
   const ul=$('list');ul.innerHTML='';
   if(!shown.length){
-    ul.innerHTML='<li class="empty" style="display:block">'+(todos.length?'該当するタスクはありません':'タスクがありません。上から追加しましょう')+'</li>';
+    const li=document.createElement('li');li.className='empty';
+    li.innerHTML='<b>✨</b>'+(todos.length?'ここにはまだ何もないよ':'まずは1つ、やりたいことを書いてみて♡');
+    ul.appendChild(li);
   }
   shown.forEach(t=>{
     const li=document.createElement('li');if(t.done)li.className='done';
+    const w=document.createElement('label');w.className='chk';
     const cb=document.createElement('input');cb.type='checkbox';cb.checked=t.done;
     cb.setAttribute('aria-label','完了');
-    cb.onchange=()=>{t.done=cb.checked;save();render()};
-    li.appendChild(cb);
+    cb.onchange=()=>{t.done=cb.checked;save();if(t.done)burst(w);setTimeout(render,t.done?350:0);if(!t.done)render()};
+    const sp=document.createElement('span');
+    w.appendChild(cb);w.appendChild(sp);li.appendChild(w);
     if(editing===t.id){
       const e=document.createElement('input');e.type='text';e.className='edit';e.value=t.text;e.maxLength=200;
       const fin=ok=>{if(editing!==t.id)return;editing=null;const v=e.value.trim();if(ok&&v)t.text=v;save();render()};
@@ -93,7 +211,8 @@ function render(){
     ul.appendChild(li);
   });
   const left=todos.filter(t=>!t.done).length;
-  $('count').textContent='残り '+left+' 件 / 全 '+todos.length+' 件';
+  $('count').textContent='のこり '+left+' 個 / 全 '+todos.length+' 個';
+  $('msg').textContent=message();
   $('clear').style.visibility=todos.some(t=>t.done)?'visible':'hidden';
 }
 $('f').onsubmit=e=>{
