@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ToDo</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1f2328;--mute:#79818a;--line:#e6e3dc;--acc:#2f6f5e;--accbg:#e4f0ec;--danger:#b4432f}
+@media (prefers-color-scheme:dark){:root{--bg:#171917;--card:#212421;--ink:#ecece8;--mute:#9a9f98;--line:#323632;--acc:#6cc2a8;--accbg:#233a33;--danger:#e07a64}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;min-height:100vh;display:flex;justify-content:center;padding:32px 16px}
+main{width:100%;max-width:560px}
+h1{font-size:28px;margin:0 0 4px;letter-spacing:.02em}
+.sub{color:var(--mute);font-size:14px;margin-bottom:20px}
+form{display:flex;gap:8px;margin-bottom:16px}
+input[type=text]{flex:1;min-width:0;padding:12px 14px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;outline:none}
+input[type=text]:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--accbg)}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px}
+.add{padding:0 18px;background:var(--acc);color:#fff;font-weight:600}
+@media (prefers-color-scheme:dark){.add{color:#10231d}}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tab{padding:6px 14px;background:transparent;color:var(--mute);border:1px solid var(--line);border-radius:999px;font-size:14px}
+.tab.on{background:var(--accbg);color:var(--acc);border-color:var(--acc)}
+ul{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)}
+li:last-child{border-bottom:0}
+li input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);flex:none;cursor:pointer}
+.t{flex:1;min-width:0;word-break:break-word;cursor:text}
+li.done .t{color:var(--mute);text-decoration:line-through}
+.edit{flex:1;padding:4px 8px}
+.del{background:none;color:var(--mute);font-size:20px;line-height:1;padding:4px 8px;opacity:.6}
+.del:hover{color:var(--danger);opacity:1}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+footer{display:flex;justify-content:space-between;align-items:center;margin-top:14px;color:var(--mute);font-size:14px}
+.clear{background:none;color:var(--mute);text-decoration:underline;font-size:14px;padding:4px}
+.clear:hover{color:var(--danger)}
+</style>
+</head>
+<body>
+<main>
+  <h1>ToDo</h1>
+  <div class="sub" id="date"></div>
+  <form id="f">
+    <input type="text" id="in" placeholder="やることを入力…" autocomplete="off" maxlength="200" aria-label="新しいタスク">
+    <button class="add" type="submit">追加</button>
+  </form>
+  <div class="tabs" id="tabs"></div>
+  <ul id="list"></ul>
+  <footer><span id="count"></span><button class="clear" id="clear">完了済みを削除</button></footer>
+</main>
+<script>
+const KEY='todo-app-v1';
+let todos=[],filter='all',editing=null;
+try{todos=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){todos=[]}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(todos))}catch(e){}};
+const $=id=>document.getElementById(id);
+$('date').textContent=new Date().toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+const FILTERS=[['all','すべて'],['active','未完了'],['done','完了']];
+
+function render(){
+  $('tabs').innerHTML='';
+  FILTERS.forEach(([k,l])=>{
+    const b=document.createElement('button');
+    b.className='tab'+(filter===k?' on':'');b.textContent=l;
+    b.onclick=()=>{filter=k;render()};
+    $('tabs').appendChild(b);
+  });
+  const shown=todos.filter(t=>filter==='all'||(filter==='done')===t.done);
+  const ul=$('list');ul.innerHTML='';
+  if(!shown.length){
+    ul.innerHTML='<li class="empty" style="display:block">'+(todos.length?'該当するタスクはありません':'タスクがありません。上から追加しましょう')+'</li>';
+  }
+  shown.forEach(t=>{
+    const li=document.createElement('li');if(t.done)li.className='done';
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=t.done;
+    cb.setAttribute('aria-label','完了');
+    cb.onchange=()=>{t.done=cb.checked;save();render()};
+    li.appendChild(cb);
+    if(editing===t.id){
+      const e=document.createElement('input');e.type='text';e.className='edit';e.value=t.text;e.maxLength=200;
+      const fin=ok=>{if(editing!==t.id)return;editing=null;const v=e.value.trim();if(ok&&v)t.text=v;save();render()};
+      e.onkeydown=ev=>{if(ev.key==='Enter')fin(true);if(ev.key==='Escape')fin(false)};
+      e.onblur=()=>fin(true);
+      li.appendChild(e);setTimeout(()=>{e.focus();e.select()});
+    }else{
+      const s=document.createElement('span');s.className='t';s.textContent=t.text;
+      s.title='クリックで編集';s.onclick=()=>{editing=t.id;render()};
+      li.appendChild(s);
+    }
+    const d=document.createElement('button');d.className='del';d.innerHTML='&times;';d.setAttribute('aria-label','削除');
+    d.onclick=()=>{todos=todos.filter(x=>x.id!==t.id);save();render()};
+    li.appendChild(d);
+    ul.appendChild(li);
+  });
+  const left=todos.filter(t=>!t.done).length;
+  $('count').textContent='残り '+left+' 件 / 全 '+todos.length+' 件';
+  $('clear').style.visibility=todos.some(t=>t.done)?'visible':'hidden';
+}
+$('f').onsubmit=e=>{
+  e.preventDefault();
+  const v=$('in').value.trim();if(!v)return;
+  todos.unshift({id:Date.now()+Math.random(),text:v,done:false});
+  $('in').value='';save();render();
+};
+$('clear').onclick=()=>{todos=todos.filter(t=>!t.done);save();render()};
+render();
+</script>
+</body>
+</html>
